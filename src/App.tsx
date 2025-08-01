@@ -5,12 +5,10 @@ import LineChartComponent from "./components/LineChartComponent";
 import PieChartComponent from "./components/PieChartComponent";
 import DoughnutChartComponent from "./components/DoughnutChartComponent";
 import KPIComponent from "./components/KPIComponent";
-
-import {
-  salesVsRevenue,
-  timeVsWorkCompleted,
-  ChartDataItem,
-} from "./data/dashboardData";
+import { sampleData1 } from "./data/sampleData1";
+import { sampleData2 } from "./data/sampleData2";
+import { sampleData3, DoughnutColours } from "./data/sampleData3";
+import { sampleData4 } from "./data/sampleData4";
 
 import { styled } from "@mui/material/styles";
 import {
@@ -21,8 +19,6 @@ import {
   IconButton,
   Typography,
   Paper,
-  Select,
-  MenuItem,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 
@@ -87,33 +83,22 @@ const initialLayouts: Layouts = {
     { i: "2", x: 2, y: 0, w: 2, h: 3 },
     { i: "3", x: 4, y: 0, w: 2, h: 3 },
     { i: "4", x: 0, y: 3, w: 2, h: 3 },
+    { i: "5", x: 2, y: 3, w: 2, h: 3 },
+    { i: "6", x: 4, y: 3, w: 2, h: 3 },
+    { i: "7", x: 0, y: 6, w: 3, h: 3 },
+    { i: "8", x: 3, y: 6, w: 3, h: 3 },
   ],
 };
 
-const colors = ["#b4b535", "#ab3c28", "#1c335f", "#455f1c"];
-type ChartType = "bar" | "line" | "pie" | "doughnut" | "kpi";
-
-const cardDataSets: {
-  title: string;
-  data: ChartDataItem[];
-  allowedCharts: ChartType[];
-}[] = [
-  {
-    title: "Sales vs Revenue",
-    data: salesVsRevenue,
-    allowedCharts: ["bar", "line", "pie", "doughnut"],
-  },
-  {
-    title: "Time vs Work Completed",
-    data: timeVsWorkCompleted,
-    allowedCharts: ["bar", "line"],
-  },
-  {
-    title: "Sales Pie View",
-    data: salesVsRevenue,
-    allowedCharts: ["pie", "doughnut"],
-  },
-  { title: "KPI Card", data: [], allowedCharts: ["kpi"] },
+const colors = [
+  "#b4b535",
+  "#ab3c28",
+  "#1c335f",
+  "#455f1c",
+  "#3b1c5f",
+  "#1c5f43",
+  "#000000",
+  "#f10000",
 ];
 
 export default function App() {
@@ -124,14 +109,11 @@ export default function App() {
     "2",
     "3",
     "4",
+    "5",
+    "6",
+    "7",
+    "8",
   ]);
-
-  const [chartTypes, setChartTypes] = useState<Record<string, ChartType>>({
-    "1": "bar",
-    "2": "line",
-    "3": "pie",
-    "4": "kpi",
-  });
 
   const handleDrawerOpen = () => setOpen(true);
   const handleDrawerClose = () => setOpen(false);
@@ -142,59 +124,53 @@ export default function App() {
     );
   };
 
-  const handleLayoutChange = (_currentLayout: any, allLayouts: Layouts) => {
+  const handleLayoutChange = (currentLayout: any, allLayouts: Layouts) => {
     setLayouts(allLayouts);
+
+    console.log(
+      "Grid Coordinates:",
+      currentLayout.map(
+        (item: any, index: number) =>
+          `${index}: [${item.x}, ${item.y}, ${item.w}, ${item.h}]`
+      )
+    );
   };
 
-  const renderChart = (
-    cardNumber: string,
-    type: ChartType,
-    data: ChartDataItem[]
-  ) => {
-    switch (type) {
-      case "bar":
-        return (
-          <BarChartComponent
-            data={data}
-            xKey="name"
-            yKey="uv"
-            color="#82ca9d"
-          />
-        );
-      case "line":
-        return (
-          <LineChartComponent
-            data={data}
-            xKey="name"
-            yKey="uv"
-            stroke="#ff7300"
-            type="linear"
-          />
-        );
-      case "pie":
-        return <PieChartComponent data={data} dataKey="value" />;
-      case "doughnut":
-        return (
-          <DoughnutChartComponent
-            data={data}
-            dataKey="value"
-            colors={["#00C49F", "#FF8042"]}
-            innerRadius={50}
-            outerRadius={80}
-          />
-        );
-      case "kpi":
-        return (
-          <KPIComponent
-            title={`Card ${cardNumber}`}
-            value="42k"
-            color="white"
-          />
-        );
-      default:
-        return null;
-    }
-  };
+  const chartComponents = [
+    <BarChartComponent
+      data={sampleData4}
+      xKey="name"
+      yKey="uv"
+      color="#8884d8"
+    />,
+    <BarChartComponent
+      data={sampleData2}
+      xKey="name"
+      yKey="uv"
+      color="#8884d8"
+    />,
+    <LineChartComponent
+      data={sampleData4}
+      xKey="name"
+      yKey="uv"
+      stroke="#ff7300"
+      type="linear"
+    />,
+    // <PieChartComponent />,
+    <DoughnutChartComponent
+      data={sampleData3}
+      dataKey="value"
+      colors={DoughnutColours}
+      innerRadius={60}
+      outerRadius={90}
+      paddingAngle={3}
+    />,
+    <KPIComponent title="Test 1" value="42k" color="white" />,
+    <KPIComponent title="Test 2" value="42k" color="white" />,
+    // <KPIComponent title="Test 2" value="1,200" color="white" />,
+    // <PieChartComponent />,
+    // <LineChartComponent />,
+  ];
 
   return (
     <Box sx={{ display: "flex" }}>
@@ -218,6 +194,56 @@ export default function App() {
 
       <Main open={open}>
         <DrawerHeader />
+        {/* <ResponsiveGridLayout
+          className="layout"
+          layouts={layouts}
+          breakpoints={{ lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }}
+          cols={{ lg: 6, md: 6, sm: 6, xs: 4, xxs: 2 }}
+          rowHeight={100}
+          margin={[20, 20]}
+          containerPadding={[20, 20]}
+          isResizable
+          isDraggable
+          compactType="vertical"
+          onLayoutChange={handleLayoutChange}
+          onResize={(layout, oldItem, newItem) => {
+            if (newItem.w <= 1 && newItem.h <= 2) {
+              setFlashCard(newItem.i);
+              setTimeout(() => setFlashCard(null), 200);
+            }
+          }}
+        >
+          {Array.from({ length: 8 }, (_, i) => {
+            const cardNumber = `${i + 1}`;
+            if (!selectedCards.includes(cardNumber)) return null;
+
+            return (
+              <Paper
+                key={cardNumber}
+                sx={{
+                  p: 2,
+                  bgcolor: colors[i],
+                  color: "white",
+                  borderRadius: 2,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  height: "100%",
+                  boxSizing: "border-box",
+                }}
+              >
+                <Typography
+                  variant="subtitle1"
+                  sx={{ mb: 1, fontWeight: "bold" }}
+                >
+                  {cardNumber}
+                </Typography>
+                {chartComponents[i]}
+              </Paper>
+            );
+          })}
+        </ResponsiveGridLayout> */}
         <ResponsiveGridLayout
           className="layout"
           layouts={layouts}
@@ -231,15 +257,21 @@ export default function App() {
           compactType="vertical"
           onLayoutChange={handleLayoutChange}
         >
-          {Array.from({ length: 4 }, (_, i) => {
+          {Array.from({ length: 8 }, (_, i) => {
             const cardNumber = `${i + 1}`;
             if (!selectedCards.includes(cardNumber)) return null;
 
-            const cardInfo = cardDataSets[i];
-            const currentType = chartTypes[cardNumber];
+            const cardLayout = layouts.lg.find((l) => l.i === cardNumber);
+            const isMinSize = cardLayout?.w === 1 && cardLayout?.h === 2;
 
             return (
-              <div key={cardNumber}>
+              <div
+                key={cardNumber}
+                // data-grid={{
+                //   ...cardLayout,
+                //   resizeHandles: isMinSize ? [] : ["se"],
+                // }}
+              >
                 <Paper
                   sx={{
                     p: 2,
@@ -254,50 +286,19 @@ export default function App() {
                     boxSizing: "border-box",
                   }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      width: "100%",
-                      marginBottom: 8,
-                    }}
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ mb: 1, fontWeight: "bold" }}
                   >
-                    <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
-                      {cardInfo.title}
-                    </Typography>
-                    <Select
-                      value={currentType}
-                      onChange={(e) =>
-                        setChartTypes({
-                          ...chartTypes,
-                          [cardNumber]: e.target.value as ChartType,
-                        })
-                      }
-                      size="small"
-                      sx={{
-                        backgroundColor: "white",
-                        color: "black",
-                        borderRadius: 1,
-                        height: 30,
-                      }}
-                    >
-                      {cardInfo.allowedCharts.map((type) => (
-                        <MenuItem key={type} value={type}>
-                          {type.charAt(0).toUpperCase() + type.slice(1)}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </div>
-                  <div style={{ width: "100%", height: "90%" }}>
-                    {renderChart(cardNumber, currentType, cardInfo.data)}
-                  </div>
+                    {cardNumber}
+                  </Typography>
+                  {chartComponents[i]}
                 </Paper>
               </div>
             );
           })}
         </ResponsiveGridLayout>
       </Main>
-
       <Sidebar
         open={open}
         selectedCards={selectedCards}

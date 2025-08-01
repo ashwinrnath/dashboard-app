@@ -6,8 +6,8 @@ export interface LineDataItem {
 }
 
 export const sampleData4: LineDataItem[] = [
-  { name: "A", uv: 200 },
+  { name: "A", uv: 350 },
   { name: "B", uv: 200 },
-  { name: "C", uv: 100 },
+  { name: "C", uv: 150 },
   { name: "D", uv: 100 },
 ];
